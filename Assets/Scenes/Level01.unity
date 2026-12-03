@@ -504,6 +504,7 @@ GameObject:
   - component: {fileID: 987843174}
   - component: {fileID: 987843173}
   - component: {fileID: 987843176}
+  - component: {fileID: 987843177}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -565,7 +566,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.3333334, y: 1.3333334}
+    oldSize: {x: 1.1111112, y: 1.2777778}
     newSize: {x: 1.3333334, y: 1.3333334}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -686,6 +687,32 @@ MonoBehaviour:
   jumpBufferTime: 0.15
   fallMultiplier: 2.2
   lowJumpMultiplier: 3.5
+  animator: {fileID: 987843177}
+  spriteRenderer: {fileID: 987843175}
+  hardLandingSpeed: 14
+  hitStop: {fileID: 1981885552}
+--- !u!95 &987843177
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 987843171}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3cb4e14eba55c8e438f798b3906a1716, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1001390102
 GameObject:
   m_ObjectHideFlags: 0
@@ -1330,6 +1357,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1981885551}
+  - component: {fileID: 1981885552}
   m_Layer: 0
   m_Name: SYSTEMS
   m_TagString: Untagged
@@ -1354,6 +1382,18 @@ Transform:
   - {fileID: 1001390103}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1981885552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1981885550}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7702d17deb289b499681f37ff44856b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitStop
 --- !u!1001 &2282021498840799412
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -27,6 +27,30 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private SpriteRenderer spriteRenderer;
 
+ [Header("Зворотний зв'язок")]
+    [SerializeField, Range(1f, 20f)] private float hardLandingSpeed = 14f;
+    [SerializeField] private HitStop hitStop;
+
+    [Header("Звук")]
+    [SerializeField] private AudioSource source;
+    [SerializeField] private AudioClip[] footsteps;   // щонайменше ТРИ кліпи
+    [SerializeField, Range(0f, 0.3f)] private float pitchVariance = 0.12f;
+ [SerializeField, Range(0.1f, 0.8f)] private float stepInterval = 0.32f;
+
+    private void PlayFootstep()
+    {
+        if (footsteps.Length == 0) return;
+ 
+        // Два шари випадковості:
+        // 1) різні кліпи — прибирає впізнаваність конкретного звуку
+        AudioClip clip = footsteps[Random.Range(0, footsteps.Length)];
+ 
+        // 2) розкид висоти тону — прибирає механічність повторення
+        source.pitch = 1f + Random.Range(-pitchVariance, pitchVariance);
+        source.PlayOneShot(clip);
+    }
+
+
     private static readonly int SpeedHash = Animator.StringToHash("Speed");
 
     private Rigidbody2D body;
@@ -35,6 +59,9 @@ public class PlayerController : MonoBehaviour
     private bool isGrounded;
     private float coyoteCounter;
     private float jumpBufferCounter;
+private bool wasGrounded;
+    private float fallSpeed;
+ private float stepTimer;
 
     private float JumpVelocity =>
         Mathf.Sqrt(2f * Mathf.Abs(Physics2D.gravity.y) * baseGravity * jumpHeight);
@@ -43,15 +70,50 @@ public class PlayerController : MonoBehaviour
     {
         body = GetComponent<Rigidbody2D>();
         controls = new PlayerControls();
+if (hitStop == null) hitStop = FindAnyObjectByType<HitStop>();
     }
 
     private void OnEnable() => controls.Player.Enable();
     private void OnDisable() => controls.Player.Disable();
     private void OnDestroy() => controls.Dispose();
 
+private void UpdateFootsteps()
+    {
+        bool running = isGrounded && Mathf.Abs(body.linearVelocity.x) > 0.5f;
+
+        if (!running) { stepTimer = 0f; return; }
+
+        stepTimer -= Time.deltaTime;
+        if (stepTimer <= 0f)
+        {
+            PlayFootstep();
+            stepTimer = stepInterval;
+        }
+    }
+
+        private void CheckLanding()
+    {
+        if (!isGrounded)
+            fallSpeed = Mathf.Max(fallSpeed, -body.linearVelocity.y);
+
+        if (isGrounded && !wasGrounded)
+            OnLanded(fallSpeed);
+
+        if (isGrounded) fallSpeed = 0f;
+        wasGrounded = isGrounded;
+    }
+
+    private void OnLanded(float speed)
+    {
+        if (speed < hardLandingSpeed) return;
+
+        if (hitStop != null) hitStop.Stop(0.05f);
+    }
     private void Update()
     {
         isGrounded = CheckGround();
+CheckLanding();
+UpdateFootsteps();
 
         bool canRefill = isGrounded && body.linearVelocity.y <= 0.01f;
         coyoteCounter = canRefill ? coyoteTime : coyoteCounter - Time.deltaTime;
@@ -96,7 +158,7 @@ public class PlayerController : MonoBehaviour
     {
         animator.SetFloat(SpeedHash, Mathf.Abs(body.linearVelocity.x));
         if (Mathf.Abs(moveInput) > 0.01f)
-            spriteRenderer.flipX = moveInput < 0f;
+            spriteRenderer.flipX = moveInput > 0f;
     }
 
     private bool CheckGround() =>
